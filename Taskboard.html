@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #fafafa;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .wrapper {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 25px 18px;
+        }
+
+        /* header */
+        .top-bar {
+            background: #fff;
+            padding: 22px 35px;
+            margin-bottom: 28px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .top-bar-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #5b21b6;
+        }
+
+        .user-section {
+            text-align: right;
+        }
+
+        .user-section h3 {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .user-section p {
+            font-size: 11px;
+            color: #777;
+        }
+
+        /* stats */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-box {
+            background: #fff;
+            padding: 22px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border-left: 3px solid #ddd;
+        }
+
+        .stat-box:nth-child(1) { border-left-color: #8b5cf6; }
+        .stat-box:nth-child(2) { border-left-color: #f59e0b; }
+        .stat-box:nth-child(3) { border-left-color: #10b981; }
+        .stat-box:nth-child(4) { border-left-color: #ef4444; }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            color: #10b981;
+        }
+
+        /* layout */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr;
+            gap: 20px;
+        }
+
+        .tasks-container {
+            background: #fff;
+            padding: 24px 22px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .section-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            padding: 6px 14px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .tab-btn.selected {
+            background: #8b5cf6;
+            color: #fff;
+            border-color: #8b5cf6;
+        }
+
+        /* tasks */
+        .task-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .task {
+            padding: 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .task:hover {
+            border-color: #8b5cf6;
+            background: #fafafa;
+        }
+
+        .task-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .task-desc {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .task-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-high { background: #fee; color: #c00; }
+        .badge-medium { background: #fef3c7; color: #b45309; }
+        .badge-low { background: #d1fae5; color: #065f46; }
+
+        .due-text {
+            font-size: 11px;
+            color: #777;
+        }
+
+        /* sidebar */
+        .side-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 18px;
+        }
+
+        .member {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 8px;
+        }
+
+        .member-name {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .member-position {
+            font-size: 11px;
+            color: #777;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .status-dot.away {
+            background: #f59e0b;
+        }
+
+        /* activity */
+        .activity {
+            display: flex;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 900px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="wrapper">
+
+    <div class="top-bar">
+        <div class="top-bar-inner">
+            <h1>TaskBoard</h1>
+            <div class="user-section">
+                <h3 id="userName"></h3>
+                <p id="userRole"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-row" id="statsContainer"></div>
+
+    <div class="content-grid">
+        <div class="tasks-container">
+            <div class="section-top">
+                <h2>My Tasks</h2>
+                <div class="tabs">
+                    <button class="tab-btn selected" onclick="changeFilter('all', this)">All</button>
+                    <button class="tab-btn" onclick="changeFilter('high', this)">High</button>
+                    <button class="tab-btn" onclick="changeFilter('medium', this)">Medium</button>
+                    <button class="tab-btn" onclick="changeFilter('low', this)">Low</button>
+                </div>
+            </div>
+            <div class="task-wrapper" id="tasksContainer"></div>
+        </div>
+
+        <div>
+            <div class="side-section">
+                <h2>Team</h2>
+                <div id="teamContainer"></div>
+            </div>
+
+            <div class="side-section">
+                <h2>Activity</h2>
+                <div id="activityContainer"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const data = {
+    user: {
+        name: "Eshaan Kashyap",
+        role: "Frontend Intern"
+    },
+    stats: [
+        { label: "Total Tasks", val: 24, trend: "+12%", emoji: "📋" },
+        { label: "In Progress", val: 8, trend: "+5%", emoji: "⚡" },
+        { label: "Completed", val: 15, trend: "+23%", emoji: "✅" },
+        { label: "Overdue", val: 1, trend: "-50%", emoji: "⚠️" }
+    ],
+    tasks: [
+        { id: 1, name: "Design Homepage Mockup", desc: "Create responsive design", priority: "high", due: "2026-01-05" },
+        { id: 2, name: "Auth Flow", desc: "Login & signup validation", priority: "high", due: "2026-01-04" },
+        { id: 3, name: "Code Review", desc: "Review dashboard code", priority: "medium", due: "2026-01-06" },
+        { id: 4, name: "Documentation", desc: "Add JSDoc comments", priority: "low", due: "2026-01-08" }
+    ],
+    team: [
+        { name: "Hitesh Swami", role: "Senior Developer", status: "online" },
+        { name: "Shubham Pandey", role: "Project Manager", status: "online" },
+        { name: "Vikrant Pahwa", role: "UI/UX Designer", status: "away" },
+        { name: "Deepak Kumar", role: "Backend Developer", status: "online" }
+    ],
+    activity: [
+        { msg: "Task completed", when: "2 hours ago", icon: "✅" },
+        { msg: "New comment", when: "Yesterday", icon: "💬" }
+    ]
+};
+
+let filter = "all";
+
+function init() {
+    userName.textContent = data.user.name;
+    userRole.textContent = data.user.role;
+    loadStats();
+    loadTasks();
+    loadTeam();
+    loadActivity();
+}
+
+function loadStats() {
+    statsContainer.innerHTML = data.stats.map(s => `
+        <div class="stat-box">
+            <div class="stat-top">
+                <span>${s.label}</span>
+                <span>${s.emoji}</span>
+            </div>
+            <div class="stat-number">${s.val}</div>
+            <div class="stat-trend">${s.trend}</div>
+        </div>
+    `).join('');
+}
+
+function loadTasks() {
+    const tasks = filter === "all" ? data.tasks : data.tasks.filter(t => t.priority === filter);
+    tasksContainer.innerHTML = tasks.map(t => `
+        <div class="task">
+            <div class="task-name">${t.name}</div>
+            <div class="task-desc">${t.desc}</div>
+            <div class="task-bottom">
+                <div class="task-info">
+                    <span class="badge badge-${t.priority}">${t.priority}</span>
+                    <span class="due-text">${getDueText(t.due)}</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function loadTeam() {
+    teamContainer.innerHTML = data.team.map(m => `
+        <div class="member">
+            <div>
+                <div class="member-name">${m.name}</div>
+                <div class="member-position">${m.role}</div>
+            </div>
+            <div class="status-dot ${m.status}"></div>
+        </div>
+    `).join('');
+}
+
+function loadActivity() {
+    activityContainer.innerHTML = data.activity.map(a => `
+        <div class="activity">
+            <div class="activity-icon">${a.icon}</div>
+            <div>
+                <div>${a.msg}</div>
+                <small>${a.when}</small>
+            </div>
+        </div>
+    `).join('');
+}
+
+function changeFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    loadTasks();
+}
+
+function getDueText(due) {
+    const diff = Math.ceil((new Date(due) - new Date()) / 86400000);
+    if (diff === 0) return "Today";
+    if (diff === 1) return "Tomorrow";
+    if (diff < 0) return "Overdue";
+    return diff + " days";
+}
+
+window.onload = init;
+</script>
+
+</body>
+</html>
